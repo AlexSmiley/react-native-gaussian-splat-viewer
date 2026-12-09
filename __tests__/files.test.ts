@@ -1,16 +1,30 @@
 const store: Record<string, { deleted: boolean }> = {};
 jest.mock("expo-file-system", () => {
   class File {
-    uri: string; size = 42;
-    constructor(...parts: any[]) { this.uri = parts.map(p => (typeof p === "string" ? p : p.uri)).join("/"); }
-    copy(target: File) { store[target.uri] = { deleted: false }; }
-    delete() { store[this.uri].deleted = true; }
+    uri: string;
+    size = 42;
+    constructor(...parts: any[]) {
+      this.uri = parts.map((p) => (typeof p === "string" ? p : p.uri)).join("/");
+    }
+    copy(target: File) {
+      store[target.uri] = { deleted: false };
+    }
+    delete() {
+      store[this.uri].deleted = true;
+    }
   }
   class Directory {
-    uri: string; exists = true;
-    constructor(...parts: any[]) { this.uri = parts.map(p => (typeof p === "string" ? p : p.uri)).join("/"); }
+    uri: string;
+    exists = true;
+    constructor(...parts: any[]) {
+      this.uri = parts.map((p) => (typeof p === "string" ? p : p.uri)).join("/");
+    }
     create() {}
-    list() { return Object.keys(store).filter(u => u.startsWith(this.uri + "/") && !store[u].deleted).map(u => new File(u)); }
+    list() {
+      return Object.keys(store)
+        .filter((u) => u.startsWith(this.uri + "/") && !store[u].deleted)
+        .map((u) => new File(u));
+    }
   }
   return { File, Directory, Paths: { document: { uri: "doc" } } };
 });
@@ -19,8 +33,9 @@ jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn(async () =>
 
 import { importScene, safeFileName } from "../src/files";
 
-const pick = (name: string) => picks.push({ canceled: false, assets: [{ name, uri: "cache/" + name, size: 7 }] });
-const live = () => Object.keys(store).filter(u => !store[u].deleted);
+const pick = (name: string) =>
+  picks.push({ canceled: false, assets: [{ name, uri: "cache/" + name, size: 7 }] });
+const live = () => Object.keys(store).filter((u) => !store[u].deleted);
 
 test("sanitizes file names", () => {
   expect(safeFileName("my scene (1).ply")).toBe("my_scene__1_.ply");

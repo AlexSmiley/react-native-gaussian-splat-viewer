@@ -18,7 +18,11 @@ export function safeFileName(name: string): string {
 export function pruneImports(dir: Directory, keepUri?: string): void {
   for (const entry of dir.list()) {
     if (entry instanceof File && entry.uri !== keepUri) {
-      try { entry.delete(); } catch { /* a file still open elsewhere is removed on the next import */ }
+      try {
+        entry.delete();
+      } catch {
+        /* a file still open elsewhere is removed on the next import */
+      }
     }
   }
 }
