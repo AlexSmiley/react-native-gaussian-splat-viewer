@@ -1,11 +1,31 @@
 [
   {
+    "name": "Hurstville Museum.ply",
+    "size": 9048618
+  },
+  {
+    "name": "Statue at Sheraton.ply",
+    "size": 7535778
+  },
+  {
+    "name": "White Rose.ply",
+    "size": 2876192
+  },
+  {
     "name": "bmx.ply",
     "size": 21169024
   },
   {
+    "name": "eiffel.ply",
+    "size": 7600951
+  },
+  {
     "name": "guitar.ply",
     "size": 1834585
+  },
+  {
+    "name": "house.ply",
+    "size": 3803908
   },
   {
     "name": "orchid.ply",
@@ -14,9 +34,5 @@
   {
     "name": "scorpion.ply",
     "size": 13752960
-  },
-  {
-    "name": "White Rose.ply",
-    "size": 2876192
   }
 ]
