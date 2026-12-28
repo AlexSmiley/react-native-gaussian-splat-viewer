@@ -3,12 +3,14 @@ import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import WebView from "react-native-webview";
 import { File } from "expo-file-system";
 import { SceneFile } from "./files";
+import { theme } from "./theme";
 
 const MAX_BYTES = 48 * 1024 * 1024;
 export default function Viewer({ scene }: { scene: SceneFile }) {
   const ref = useRef<WebView>(null);
   const [ready, setReady] = useState(false);
-  const [state, setState] = useState("Initializing viewer");
+  const [state, setState] = useState("Starting viewer…");
+  const [working, setWorking] = useState(true);
   useEffect(() => {
     let active = true;
     async function load() {
@@ -16,7 +18,7 @@ export default function Viewer({ scene }: { scene: SceneFile }) {
       try {
         if (scene.size > MAX_BYTES)
           throw new Error("File exceeds the 48 MB WebView transfer limit");
-        setState("Reading 3D file");
+        setState("Reading file…");
         const data = await new File(scene.uri).base64();
         if (!active) return;
         const message = JSON.stringify({
@@ -29,7 +31,9 @@ export default function Viewer({ scene }: { scene: SceneFile }) {
           `window.dispatchEvent(new MessageEvent("message",{data:${JSON.stringify(message)}}));true;`,
         );
       } catch (e) {
-        if (active) setState(e instanceof Error ? e.message : String(e));
+        if (!active) return;
+        setWorking(false);
+        setState(e instanceof Error ? e.message : String(e));
       }
     }
     load();
@@ -51,32 +55,35 @@ export default function Viewer({ scene }: { scene: SceneFile }) {
             const message = JSON.parse(e.nativeEvent.data);
             if (message.type === "boot") setReady(true);
             if (message.type === "status" || message.type === "error") setState(message.message);
-            if (message.type === "ready") setState("Scene loaded — drag to orbit, pinch to zoom");
+            if (message.type === "ready") setState("");
+            if (message.type === "ready" || message.type === "error") setWorking(false);
           } catch {}
         }}
-        style={{ backgroundColor: "#080d18" }}
+        style={{ backgroundColor: "#000000" }}
       />
-      <View pointerEvents="none" style={styles.overlay}>
-        {state !== "Scene loaded — drag to orbit, pinch to zoom" && (
-          <ActivityIndicator color="#79d9fa" />
-        )}
-        <Text style={styles.label}>{state}</Text>
-      </View>
+      {state !== "" && (
+        <View pointerEvents="none" style={styles.overlay}>
+          {working && <ActivityIndicator color={theme.sky} />}
+          <Text style={styles.label}>{state}</Text>
+        </View>
+      )}
     </View>
   );
 }
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#080d18" },
+  root: { flex: 1, backgroundColor: "#000000" },
   overlay: {
     position: "absolute",
     top: 12,
     alignSelf: "center",
-    backgroundColor: "#18283ddd",
-    borderRadius: 12,
+    backgroundColor: theme.panel,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: theme.line,
     padding: 10,
     flexDirection: "row",
     gap: 8,
     alignItems: "center",
   },
-  label: { color: "#dceaff", fontSize: 12 },
+  label: { color: theme.text, fontSize: 14 },
 });

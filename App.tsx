@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { SafeAreaView, Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { importScene, SceneFile } from "./src/files";
+import { theme } from "./src/theme";
 import Viewer from "./src/Viewer";
 
 export default function App() {
@@ -21,55 +22,96 @@ export default function App() {
   return (
     <SafeAreaView style={s.root}>
       <StatusBar style="light" />
-      <View style={s.header}>
-        <Text style={s.title}>Gaussian Splat Viewer</Text>
-      </View>
-      {scene ? (
-        <>
-          <View style={s.toolbar}>
-            <TouchableOpacity onPress={() => setScene(null)}>
-              <Text style={s.action}>← Back</Text>
+      <View style={[s.tile, s.bar]}>
+        {scene ? (
+          <>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={s.quiet}
+              onPress={() => setScene(null)}
+            >
+              <Text style={s.quietLabel}>Close</Text>
             </TouchableOpacity>
             <Text style={s.name} numberOfLines={1}>
               {scene.name}
             </Text>
-            <TouchableOpacity disabled={busy} onPress={open}>
-              <Text style={s.action}>Browse</Text>
-            </TouchableOpacity>
-          </View>
+          </>
+        ) : (
+          <Text style={s.name}>Gaussian Splat Viewer</Text>
+        )}
+        <TouchableOpacity
+          accessibilityRole="button"
+          style={[s.button, busy && s.disabled]}
+          disabled={busy}
+          onPress={open}
+        >
+          <Text style={s.buttonLabel}>{busy ? "Opening…" : "Open file"}</Text>
+        </TouchableOpacity>
+      </View>
+      {scene ? (
+        <View style={[s.tile, s.focused, s.stage]}>
           <Viewer key={scene.uri} scene={scene} />
-        </>
+        </View>
       ) : (
-        <View style={s.home}>
-          <Text style={s.symbol}>◈</Text>
+        <View style={[s.tile, s.focused, s.stage, s.home]}>
           <Text style={s.headline}>Explore your 3D captures</Text>
-          <Text style={s.subtitle}>Gaussian PLY · Point cloud PLY · SPLAT</Text>
-          <TouchableOpacity style={s.button} disabled={busy} onPress={open}>
-            <Text style={s.buttonLabel}>{busy ? "Importing…" : "Browse 3D file"}</Text>
-          </TouchableOpacity>
-          <Text style={s.hint}>Drag to rotate · Pinch to zoom · Two fingers to pan</Text>
+          <Text style={s.body}>
+            Open a .ply or .splat file from this device. Gaussian splats and point clouds both work.
+          </Text>
+          <View style={s.gestures}>
+            {[
+              ["Drag", "turn"],
+              ["Pinch", "zoom"],
+              ["Two fingers", "move"],
+            ].map(([gesture, result]) => (
+              <View key={gesture} style={s.gesture}>
+                <Text style={s.label}>{gesture}</Text>
+                <Text style={s.figure}>{result}</Text>
+              </View>
+            ))}
+          </View>
         </View>
       )}
     </SafeAreaView>
   );
 }
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#080d18" },
-  header: { padding: 18, backgroundColor: "#121b2c" },
-  title: { fontWeight: "800", color: "#eef6ff", fontSize: 19 },
-  toolbar: { padding: 12, flexDirection: "row", alignItems: "center", gap: 12 },
-  action: { color: "#82dbff", fontWeight: "700" },
-  name: { color: "#eef6ff", flex: 1 },
-  home: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24 },
-  symbol: { fontSize: 68, color: "#79d9fa", marginBottom: 20 },
-  headline: { fontSize: 25, fontWeight: "800", color: "#eef6ff", textAlign: "center" },
-  subtitle: { color: "#9caecb", marginTop: 12, marginBottom: 32 },
-  button: {
-    backgroundColor: "#80dfff",
-    paddingHorizontal: 32,
-    paddingVertical: 16,
-    borderRadius: 14,
+  root: { flex: 1, backgroundColor: theme.ink },
+  tile: {
+    margin: 8,
+    marginBottom: 0,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: theme.line,
+    backgroundColor: theme.panel,
   },
-  buttonLabel: { color: "#07121e", fontWeight: "800", fontSize: 17 },
-  hint: { color: "#94a4ba", textAlign: "center", marginTop: 28 },
+  focused: { borderWidth: 2, borderColor: theme.sky, marginBottom: 8 },
+  bar: { flexDirection: "row", alignItems: "center", gap: 12, padding: 8, paddingLeft: 14 },
+  name: { color: theme.text, flex: 1, fontSize: 16, fontWeight: "500" },
+  quiet: {
+    minHeight: 44,
+    marginLeft: -6,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    justifyContent: "center",
+    backgroundColor: theme.well,
+  },
+  quietLabel: { color: theme.text, fontSize: 15 },
+  button: {
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    justifyContent: "center",
+    backgroundColor: theme.sky,
+  },
+  disabled: { opacity: 0.5 },
+  buttonLabel: { color: "#06131f", fontWeight: "500", fontSize: 15 },
+  stage: { flex: 1, overflow: "hidden" },
+  home: { justifyContent: "flex-end", padding: 22 },
+  headline: { fontSize: 42, lineHeight: 48, fontWeight: "200", color: theme.ice },
+  body: { color: theme.muted, fontSize: 16, lineHeight: 24, marginTop: 14 },
+  gestures: { flexDirection: "row", gap: 20, marginTop: 28 },
+  gesture: { borderLeftWidth: 1, borderLeftColor: theme.line, paddingLeft: 12 },
+  label: { color: theme.muted, fontSize: 13 },
+  figure: { color: theme.text, fontSize: 20, fontWeight: "300" },
 });

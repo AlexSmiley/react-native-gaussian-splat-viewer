@@ -6,7 +6,7 @@ Android/iOS 3D file viewer using **React Native, Expo, Three.js and GaussianSpla
 
 **Vercel:** [Open Gaussian Splat Viewer](https://react-native-gaussian-splat-viewer.vercel.app)
 
-Use the Model library dropdown to select a bundled PLY model, or Browse to open a local PLY/SPLAT file. Switching bundled models refreshes the viewer and loads the selected model automatically. Rendering takes place in the browser; local files are not uploaded.
+White Rose (2.7 MB) opens first. Pick another bundled model from the Models panel, or choose Open file for a local PLY/SPLAT file. Switching bundled models refreshes the viewer and loads the selected model automatically. Rendering takes place in the browser; local files are not uploaded.
 
 ## Supported imports
 
